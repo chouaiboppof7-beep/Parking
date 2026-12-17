@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parking</title>
+<meta name="description" content="Retrouver la position de la voiture stationnée">
+<meta name="theme-color" content="#0a0f18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Parking">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0a0f18;--card:#141b2b;--line:#222c42;--txt:#f3f6fc;--mut:#94a0b8;--cy:#00d5ff;--ink:#04222b;--red:#ff9a86;--redbg:#3d1512;--sign:#1f5fd6;--pin:#ff5a3c;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,a{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+svg{display:block;flex:none}
+.page{max-width:1180px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 130px) max(20px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:14px;min-height:48px;margin-bottom:20px}
+h1{font-size:30px;line-height:1.1;margin:0;flex:1;font-weight:700}
+.round{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.pill{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--redbg);color:var(--red);font-size:15px;font-weight:500}
+.cols{display:grid;gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:15px;color:var(--mut)}
+.top b{color:var(--cy);font-size:13px;letter-spacing:.08em;font-weight:600}
+.addr{font-size:22px;line-height:1.25;font-weight:600;margin:8px 0 12px;overflow-wrap:anywhere}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);font-size:15px;margin:0 0 14px}
+.facts strong{color:var(--txt);font-weight:600}
+.note{border-left:3px solid var(--sign);padding:2px 0 2px 12px;font-size:20px;font-weight:600;margin:0 0 16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.mapbox{position:relative;display:block;width:100%;height:210px;border-radius:16px;overflow:hidden;background:#dfe3d6}
+.tiles{position:absolute;inset:0;overflow:hidden}
+.tiles img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--pin);border:3px solid #fff;box-shadow:0 0 0 15px #ff5a3c44;pointer-events:none}
+.me{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#1877ff;border:3px solid #fff;box-shadow:0 0 0 8px #1877ff33;pointer-events:none}
+.hint{position:absolute;right:10px;bottom:24px;background:#14181fe8;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:500}
+.osm{position:absolute;right:0;bottom:0;background:#ffffffd9;color:#222;font-size:10px;line-height:1;padding:4px 6px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:14px}
+.photos button{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#0c1220}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;border-radius:18px;font-size:18px;font-weight:600;text-decoration:none;text-align:center}
+.go{background:var(--cy);color:var(--ink);margin-top:18px}
+.sec{background:#1e2840;color:var(--txt)}
+.danger{background:var(--redbg);color:var(--red)}
+.btn:active,.pill:active,.row:active{opacity:.75}
+.btn:disabled{opacity:.4}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.acts .btn{min-height:48px;font-size:16px;border-radius:15px}
+.acts .wide{grid-column:1/-1}
+h2{font-size:20px;margin:0 0 12px}
+.row{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.row .th{width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--card);display:grid;place-items:center;flex:none;color:var(--mut)}
+.row img{width:100%;height:100%;object-fit:cover}
+.row .tx{min-width:0;flex:1}
+.row .tx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--mut);font-size:15px}
+.empty{padding:36px 20px;text-align:center;color:var(--mut)}
+.empty strong{display:block;color:var(--txt);font-size:22px;margin-bottom:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:24px 20px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0a0f1800,var(--bg) 32%);display:flex;justify-content:center;z-index:5;pointer-events:none}
+.bar button{pointer-events:auto;max-width:560px;min-height:72px;border-radius:20px;background:var(--sign);color:#fff;font-size:24px;box-shadow:inset 0 0 0 3px #ffffff38}
+.bar .p{font-weight:800;font-size:34px;line-height:1}
+.about{text-align:center;color:var(--mut);margin-top:40px;font-size:15px;line-height:1.7}
+.about h3{color:var(--txt);font-size:18px;margin:0 0 4px}
+.about a{color:var(--cy)}
+dialog{border:0;padding:0;color:var(--txt);background:var(--bg)}
+dialog::backdrop{background:#000a}
+.full{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;overscroll-behavior:contain}
+.sheet{width:min(560px,100vw);max-width:none;margin:auto auto 0;border-radius:26px 26px 0 0;background:var(--card);padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet p{margin:0 0 16px;color:var(--mut)}
+.sheet h2{margin-bottom:6px}
+.sheet .btn{margin-top:10px}
+#cap .in{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+.gps{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.gps i{width:14px;height:14px;border-radius:50%;background:#ffb020;flex:none}
+.gps.ok i{background:#2fd67b}.gps.ko i{background:var(--pin)}
+.gps.run i{animation:pu 1s infinite alternate}
+@keyframes pu{to{opacity:.25}}
+.gps div{flex:1;min-width:0}
+.gps small{display:block;color:var(--mut);font-size:14px}
+.ask{border:2px dashed #35415e;border-radius:20px;min-height:240px;margin:16px 0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+.ask b{font-size:21px}.ask span{color:var(--mut);font-size:16px}
+.big{width:100%;height:min(42dvh,380px);object-fit:contain;background:#05080e;border-radius:18px;margin:16px 0 0;display:block}
+.edit{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 4px}
+.edit div{position:relative;flex:none;width:84px;height:84px}
+.edit img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.edit button{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:start end;padding:4px}
+.edit button span{background:#000c;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:17px;line-height:1}
+label{display:block;font-size:15px;color:var(--mut);margin:16px 0 6px}
+input[type=text]{width:100%;min-height:52px;border-radius:14px;border:1px solid #35415e;background:var(--card);padding:0 14px;color:var(--txt)}
+input::placeholder{color:#7f8ba5}
+#cap .acts .btn{min-height:60px;font-size:18px}
+#map .tiles{touch-action:none;background:#dfe3d6}
+#map .ov{position:absolute;left:0;right:0;padding:0 16px;display:flex;gap:10px;justify-content:center;pointer-events:none}
+#map .ov>*{pointer-events:auto}
+#map .t{top:calc(env(safe-area-inset-top) + 14px);justify-content:space-between;align-items:center}
+#map .b{bottom:calc(env(safe-area-inset-bottom) + 26px)}
+#map .b .btn{max-width:270px;box-shadow:0 3px 14px #0007;margin:0}
+.tag{background:#14181ff0;border-radius:20px;padding:10px 16px;font-size:15px;font-weight:600}
+.cross{position:absolute;left:50%;top:50%;pointer-events:none;transform:translate(-50%,-50%);color:var(--pin)}
+#view{background:#000}
+#view .z{position:absolute;inset:0;overflow:auto;display:flex}
+#view img{margin:auto;max-width:100%;max-height:100%;display:block}
+#view .zoom img{max-width:none;max-height:none;width:250%}
+#view .round{position:absolute;background:#14181fd9}
+#vx{top:calc(env(safe-area-inset-top) + 14px);right:16px}
+#vp{left:16px;top:calc(50% - 24px)}#vn{right:16px;top:calc(50% - 24px)}
+#vc{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 20px)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 115px);transform:translateX(-50%);background:#eef3ff;color:#111827;border-radius:14px;padding:12px 18px;font-size:16px;z-index:9;max-width:88vw}
+@media(min-width:900px){
+ .cols.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+ .mapbox{height:clamp(210px,calc(100dvh - 590px),400px)}.card{padding:26px}.addr{font-size:26px}
+ .sheet{margin:auto;border-radius:26px}
+}
+@media(prefers-reduced-motion:reduce){.gps.run i{animation:none}}
+</style>
+</head>
+<body>
+<main class="page" id="app"></main>
+<div class="bar" id="bar"><button class="btn" id="park"><span class="p">P</span>Parking</button></div>
+
+<dialog id="cap" class="full" aria-label="Nouveau stationnement"><div class="in">
+  <header><h1 id="capT" style="font-size:24px"></h1><button class="pill" id="capX" style="background:#1e2840;color:var(--txt)">Annuler</button></header>
+  <div class="gps" id="gps" role="status"></div>
+  <div class="acts" id="gpsA" hidden><button class="btn sec" id="gpsR">Réessayer</button><button class="btn sec" id="gpsM">Placer sur la carte</button></div>
+  <div id="ph"></div>
+  <label for="note">Note</label>
+  <input type="text" id="note" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Étage -2, place B 147…">
+  <div class="acts" id="capB" style="margin-top:20px"></div>
+</div></dialog>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<dialog id="map" class="full" aria-label="Carte">
+  <div class="tiles" id="mt"></div>
+  <div class="cross" id="cross" hidden><svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3"><circle cx="28" cy="28" r="13"/><path d="M28 4v16M28 36v16M4 28h16M36 28h16"/></svg></div>
+  <div class="ov t"><button class="round" id="mx" aria-label="Fermer"></button><div class="tag" id="md" hidden></div></div>
+  <div class="ov b" id="mb"></div>
+  <span class="osm">© OpenStreetMap</span>
+</dialog>
+
+<dialog id="view" class="full" aria-label="Photo"><div class="z" id="vz"><img id="vi" alt="Photo du stationnement"></div>
+  <button class="round" id="vx" aria-label="Fermer">✕</button><button class="round" id="vp" aria-label="Photo précédente">‹</button><button class="round" id="vn" aria-label="Photo suivante">›</button><div class="tag" id="vc"></div></dialog>
+<dialog id="sheet" class="sheet"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const VERSION='1.0';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=(d,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={back:'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z',bin:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',nav:'M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z',cam:'M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z',pin:'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z'};
+$('mx').innerHTML=ic(I.back,24);
+
+/* ---------- stockage local (IndexedDB) ---------- */
+const dbp=new Promise((ok,ko)=>{const r=indexedDB.open('parking',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function tx(mode,fn){const db=await dbp;return new Promise((ok,ko)=>{const t=db.transaction('p',mode),q=fn(t.objectStore('p'));
+  t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>ko(t.error)})}
+async function save(r){try{await tx('readwrite',s=>s.put(r));return true}
+  catch(e){toast('Enregistrement impossible : stockage plein ou bloqué');return false}}
+const drop=ids=>tx('readwrite',s=>{ids.forEach(i=>s.delete(i))});
+
+let recs=[],open=null,cur=null,isNew=false;
+const done=()=>recs.filter(r=>!r.draft).sort((a,b)=>b.ts-a.ts);
+const has=r=>r.lat!=null;
+const urls=new Map();
+const src=p=>{if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(new Blob([p.buf],{type:p.type})));return urls.get(p.id)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ---------- textes ---------- */
+const fDate=t=>{const d=new Date(t),o={day:'numeric',month:'short'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';
+  return d.toLocaleDateString('fr-FR',o)+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+function fDur(ms){const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),n=m%60;
+  return d?`${d} j ${h} h`:h?`${h} h ${String(n).padStart(2,'0')}`:`${n} min`}
+const coord=r=>r.lat.toFixed(5)+', '+r.lng.toFixed(5);
+const title=r=>r.addr||(has(r)?coord(r):'Position GPS non enregistrée');
+const fDist=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+function dist(a,b){const k=Math.PI/180,x=(b.lng-a.lng)*k*Math.cos((a.lat+b.lat)/2*k),y=(b.lat-a.lat)*k;return Math.hypot(x,y)*6371000}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;
+  const d=[...document.querySelectorAll('dialog[open]')].pop();(d||document.body).append(t);
+  clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;document.body.append(t)},3500)}
+
+/* ---------- carte OpenStreetMap ---------- */
+const px=(lat,lng,z)=>{const n=256*2**z,s=Math.sin(lat*Math.PI/180);return[(lng+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
+const unpx=(x,y,z)=>{const n=256*2**z;return{lng:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}};
+function drawMap(el,c,z,marks){
+  const w=el.clientWidth,h=el.clientHeight,[cx,cy]=px(c.lat,c.lng,z),tz=Math.max(2,Math.min(19,Math.round(z))),s=256*2**(z-tz),n=2**tz;
+  const x0=cx-w/2,y0=cy-h/2,keep=new Set(),pool=el._p||(el._p=new Map());
+  for(let x=Math.floor(x0/s);x*s<x0+w;x++)for(let y=Math.max(0,Math.floor(y0/s));y*s<y0+h&&y<n;y++){
+    const k=tz+'/'+x+'/'+y;keep.add(k);let i=pool.get(k);
+    if(!i){i=new Image();i.alt='';i.crossOrigin='anonymous';i.onerror=()=>{i.style.visibility='hidden'};
+      i.src=`https://tile.openstreetmap.org/${tz}/${((x%n)+n)%n}/${y}.png`;pool.set(k,i);el.prepend(i)}
+    i.style.cssText+=`;left:${x*s-x0}px;top:${y*s-y0}px;width:${s+.6}px;height:${s+.6}px`}
+  for(const[k,i]of pool)if(!keep.has(k)){i.remove();pool.delete(k)}
+  el.querySelectorAll('.pin,.me').forEach(e=>e.remove());
+  for(const m of marks){const[a,b]=px(m.lat,m.lng,z),e=document.createElement('div');e.className=m.c;e.style.left=a-x0+'px';e.style.top=b-y0+'px';el.append(e)}
+}
+/* ---------- adresse ---------- */
+async function geocode(r){
+  if(!has(r)||r.addr||!navigator.onLine)return;const la=r.lat,ln=r.lng;
+  try{const q=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=fr&lat=${la}&lon=${ln}`);
+    if(!q.ok)return;const j=await q.json(),a=j.address||{};
+    const s=[[a.house_number,a.road||a.pedestrian||a.neighbourhood||a.suburb].filter(Boolean).join(' '),a.city||a.town||a.village||a.municipality||a.county,a.country].filter(Boolean).join(', ')||j.display_name;
+    if(!s||r.lat!==la||r.lng!==ln||!recs.includes(r))return;
+    r.addr=s;await save(r);if(cur===r)gpsUI();else render()}catch(e){}}
+async function fillAddr(){for(const r of recs.filter(r=>has(r)&&!r.addr).slice(0,5)){await geocode(r);await new Promise(o=>setTimeout(o,1100))}}
+
+/* ---------- accueil ---------- */
+function cardHTML(r,last){
+  const run=last&&!r.end;
+  return `<section class="card"><div class="top"><b>${last?'DERNIÈRE POSITION':'STATIONNEMENT'}</b><span>${fDate(r.ts)}</span></div>
+  <div class="addr">${esc(title(r))}</div>
+  <div class="facts">${run?`<span>Garé depuis <strong data-since="${r.ts}">${fDur(Date.now()-r.ts)}</strong></span>`:r.end?`<span>Durée <strong>${fDur(r.end-r.ts)}</strong></span>`:''}${has(r)?`<span>${r.man?'Point placé à la main':'Précision ± '+fDist(r.acc)}</span>`:''}</div>
+  ${r.note?`<p class="note">${esc(r.note)}</p>`:''}
+  ${has(r)?`<button class="mapbox" data-a="map" aria-label="Ouvrir la carte"><span class="tiles" data-map></span><span class="osm">© OpenStreetMap</span><span class="hint">Toucher pour la carte</span></button>`:''}
+  ${r.photos.length?`<div class="photos">${r.photos.map((p,i)=>`<button data-a="photo" data-i="${i}" aria-label="Photo ${i+1}"><img src="${src(p)}" alt=""></button>`).join('')}</div>`:''}
+  ${has(r)?`<button class="btn go" data-a="go">${ic(I.nav,24)}Go to my Coolray</button>`:''}
+  <div class="acts">${has(r)?'<button class="btn sec" data-a="share">Partager</button>':''}<button class="btn sec" data-a="edit">Modifier</button>
+  ${run?'<button class="btn sec wide" data-a="end">Voiture récupérée</button>':''}${last?'':'<button class="btn danger wide" data-a="del">Supprimer</button>'}</div></section>`}
+function render(){
+  const l=done(),sel=open&&l.find(r=>r.id===open),app=$('app');if(!sel)open=null;
+  const shown=sel||l[0];$('bar').hidden=!!sel;
+  let h;
+  if(sel)h=`<header><button class="round" data-a="back" aria-label="Retour">${ic(I.back,24)}</button><h1>Stationnement</h1></header><div style="max-width:700px;margin:auto">${cardHTML(sel,false)}</div>`;
+  else{
+    h=`<header><h1>Parking</h1>${l.length?`<button class="pill" data-a="clear">${ic(I.bin,20)}Effacer l'historique</button>`:''}</header>`;
+    h+=l.length?`<div class="cols ${l.length>1?'two':''}">${cardHTML(l[0],true)}${l.length>1?`<section><h2>Historique</h2>${l.slice(1).map(r=>`<button class="row" data-a="open" data-id="${r.id}"><span class="th">${r.photos[0]?`<img src="${src(r.photos[0])}" alt="">`:ic(I.pin,26)}</span><span class="tx"><div>${esc(title(r))}</div>${r.note?`<div class="s">${esc(r.note)}</div>`:''}<div class="s">${fDate(r.ts)}${r.end?' · '+fDur(r.end-r.ts):''}</div></span></button>`).join('')}</section>`:''}</div>`
+      :`<div class="card empty"><strong>Aucun stationnement enregistré</strong>Une fois garé, appuie sur Parking pour garder la position et prendre une photo.</div>`;
+    h+=`<footer class="about"><h3>ℹ️ About</h3>Application version ${VERSION}<br>Developed by ----- Chouaib MZZ<br>All rights reserved to @Chouaib_MZZ<br>For feedback and suggestions ----- <a href="https://t.me/mzzchouaib" target="_blank" rel="noopener">https://t.me/mzzchouaib</a></footer>`}
+  app.innerHTML=h;
+  const m=app.querySelector('[data-map]');if(m&&shown)drawMap(m,shown,17,[{...shown,c:'pin'}]);
+  app._r=shown}
+$('app').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=$('app')._r;
+  switch(b.dataset.a){
+    case'map':openMap(r,false);break;
+    case'photo':viewer(r.photos,+b.dataset.i);break;
+    case'go':goSheet(r);break;
+    case'share':share(r);break;
+    case'edit':startEdit(r,false);break;
+    case'end':r.end=Date.now();await save(r);render();break;
+    case'open':open=b.dataset.id;history.pushState(1,'');render();scrollTo(0,0);break;
+    case'back':history.back();break;
+    case'del':if(await ask('Supprimer ce stationnement ?','La position, la note et les photos seront effacées définitivement.',[['Supprimer','danger',1]])){await remove([r]);history.back()}break;
+    case'clear':{const l=done(),o=[['Tout effacer','danger',2]];if(l.length>1)o.unshift(['Garder la dernière position','sec',1]);
+      const c=await ask("Effacer l'historique ?",'Les positions, notes et photos seront effacées définitivement.',o);
+      if(c)await remove(c===2?l:l.slice(1));render()}
+  }};
+onpopstate=()=>{open=null;render()};
+async function remove(l){await drop(l.map(r=>r.id));l.forEach(r=>r.photos.forEach(freeP));recs=recs.filter(r=>!l.includes(r))}
+function freeP(p){if(urls.has(p.id)){URL.revokeObjectURL(urls.get(p.id));urls.delete(p.id)}}
+
+/* ---------- feuilles de choix ---------- */
+function ask(t,p,opts){return new Promise(ok=>{const d=$('sheet');let v=0;
+  d.innerHTML=`<h2>${t}</h2><p>${p}</p>`+opts.map((o,i)=>`<button class="btn ${o[1]}" data-i="${i}">${o[0]}</button>`).join('')+'<button class="btn" data-i="-1">Annuler</button>';
+  d.onclick=e=>{const b=e.target.closest('[data-i]');if(b){v=+b.dataset.i<0?0:opts[+b.dataset.i][2];d.close()}else if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()};
+  d.onclose=()=>ok(v);d.showModal()})}
+function goSheet(r){const d=$('sheet'),p=r.lat+','+r.lng,ap=/iPad|iPhone|Mac/.test(navigator.userAgent)?'maps://':'https://maps.apple.com/';
+  d.innerHTML=`<h2>Go to my Coolray</h2><p>Itinéraire à pied avec :</p>
+  <a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p}&travelmode=walking">Google Maps</a>
+  <a class="btn sec" href="${ap}?daddr=${p}&dirflg=w">Plans (Apple)</a><button class="btn">Annuler</button>`;
+  d.onclose=null;d.onclick=e=>{if(e.target.closest('.btn'))setTimeout(()=>d.close(),50)};d.showModal()}
+async function share(r){
+  const url=`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`,text=['Ma voiture est garée ici',r.addr,r.note,fDate(r.ts)].filter(Boolean).join('\n');
+  try{if(navigator.share)await navigator.share({title:'Parking',text,url});else{await navigator.clipboard.writeText(text+'\n'+url);toast('Position copiée')}}
+  catch(e){if(e.name!=='AbortError')toast('Partage impossible')}}
+
+/* ---------- enregistrement d'un stationnement ---------- */
+let watch=null,gpsT=null,gpsS='';
+function stopGps(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;clearTimeout(gpsT)}
+function startGps(){
+  stopGps();const r=cur;if(!navigator.geolocation){gpsS='err';return gpsUI()}
+  gpsS='run';gpsUI();let first=true;
+  const end=()=>{stopGps();gpsS=has(r)?'':'none';gpsUI();geocode(r)};
+  watch=navigator.geolocation.watchPosition(p=>{
+    if(cur!==r)return;const c=p.coords;
+    if(first||c.accuracy<r.acc){first=false;r.lat=c.latitude;r.lng=c.longitude;r.acc=c.accuracy;r.man=false;r.addr='';save(r);gpsUI()}
+    if(c.accuracy<=8)end()},
+   e=>{if(cur!==r)return;if(e.code===1){stopGps();gpsS=has(r)?'':'denied';gpsUI()}},
+   {enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  // la recherche s'affine 12 s, puis jusqu'à 25 s si aucun point n'est trouvé
+  gpsT=setTimeout(()=>{if(has(r)&&!first)end();else gpsT=setTimeout(end,13000)},12000)}
+function gpsUI(){if(!cur)return;const g=$('gps'),r=cur,run=gpsS==='run';let c='ok',t='Position enregistrée',s='';
+  if(has(r)){s=r.man?'Point placé à la main':'Précision ± '+fDist(r.acc);if(run){s+=' · affinage en cours';c='ok run'}else if(r.addr)s+=' · '+r.addr;
+    if(!r.man&&r.acc>100&&!run){c='';s+=' · peu précis. Vérifie que « Position exacte » est activée.'}}
+  else if(run){c='run';t='Recherche de la position GPS…';s='Tu peux déjà prendre la photo'}
+  else{c='ko';t='Position non trouvée';s=gpsS==='denied'?'Autorise la localisation : Réglages > Confidentialité et sécurité > Service de localisation > Sites Safari.':'Signal GPS absent. Réessaie dehors ou place le point sur la carte.'}
+  g.className='gps '+c;g.innerHTML=`<i></i><div>${t}<small>${esc(s)}</small></div>`;
+  $('gpsA').hidden=run||(has(r)&&isNew&&!(r.acc>100&&!r.man));$('gpsR').hidden=!isNew;}
+function phUI(){const r=cur,n=r.photos.length;
+  $('ph').innerHTML=n?`<img class="big" src="${src(r.photos[n-1])}" alt="Dernière photo"><div class="edit">${r.photos.map((p,i)=>`<div><img src="${src(p)}" alt="Photo ${i+1}"><button data-x="${i}" aria-label="Retirer la photo ${i+1}"><span>×</span></button></div>`).join('')}</div>`
+   :`<button class="ask" data-cam>${ic(I.cam,52)}<b>Prendre une photo</b><span>Numéro de place, étage ou repère à côté de la voiture</span></button>`;
+  $('capB').innerHTML=n?`<button class="btn go" style="margin:0" data-ok>Valider</button><button class="btn sec" data-cam>Ajouter une photo</button>`
+   :`<button class="btn sec wide" data-ok>Valider sans photo</button>`}
+function startEdit(r,nw){cur=r;isNew=nw;gpsS=has(r)?'':'none';$('capT').textContent=nw?'Nouveau stationnement':'Modifier';$('capX').textContent=nw?'Annuler':'Fermer';
+  $('note').value=r.note;phUI();gpsUI();$('cap').showModal();$('cap').scrollTop=0}
+$('park').onclick=async()=>{if(cur)return;
+  const r={id:uid(),ts:Date.now(),end:null,lat:null,lng:null,acc:null,man:false,addr:'',note:'',photos:[],draft:true};
+  recs.push(r);startEdit(r,true);startGps();save(r);navigator.storage?.persist?.().catch(()=>{})};
+$('gpsR').onclick=()=>startGps();
+$('gpsM').onclick=()=>openMap(cur,true);
+$('note').oninput=e=>{cur.note=e.target.value;save(cur)};
+$('note').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('cap').onclick=async e=>{
+  if(e.target.closest('[data-cam]'))return $('cam').click();
+  const x=e.target.closest('[data-x]');
+  if(x){const[p]=cur.photos.splice(+x.dataset.x,1);freeP(p);await save(cur);return phUI()}
+  if(e.target.closest('[data-ok]')){
+    const r=cur;if(isNew&&!has(r)&&gpsS==='run'&&!await ask('Position GPS pas encore trouvée','La recherche continue. Valider maintenant enregistre seulement la note et les photos.',[['Valider sans position','sec',1]]))return;
+    if(cur!==r)return;r.note=r.note.trim();r.draft=false;if(await save(r)){closeCap();scrollTo(0,0);geocode(r)}else r.draft=isNew}};
+function closeCap(){stopGps();cur=null;$('cap').close();render()}
+async function cancelCap(){const r=cur;if(!r)return;if(isNew){
+    if(r.photos.length&&!await ask('Abandonner ce stationnement ?','La position et les photos prises seront effacées.',[['Abandonner','danger',1]]))return;
+    stopGps();cur=null;await remove([r])}
+  closeCap()}
+$('capX').onclick=cancelCap;
+$('cap').oncancel=e=>{if(e.target===$('cap')){e.preventDefault();cancelCap()}};
+$('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';const r=cur;if(!f||!r)return;
+  try{const p=await shrink(f);if(cur!==r)return;r.photos.push(p);if(!await save(r)){r.photos.pop()}phUI()}catch(x){toast("Cette photo n'a pas pu être lue. Reprends-la.")}};
+async function shrink(f){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();
+  const k=Math.min(1,1920/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);const b=await new Promise(o=>c.toBlob(o,'image/jpeg',.84));
+  if(!b)throw 0;return{id:uid(),type:'image/jpeg',buf:await b.arrayBuffer()}}finally{URL.revokeObjectURL(u)}}
+
+/* ---------- carte plein écran ---------- */
+let M=null;
+function paint(){if(M)drawMap($('mt'),M.c,M.z,[...(has(M.r)&&!M.adj?[{...M.r,c:'pin'}]:[]),...(M.me?[{...M.me,c:'me'}]:[])])}
+function openMap(r,adj){
+  const ref=has(r)?r:done().find(has);
+  M={r,adj,only:adj,c:ref?{lat:ref.lat,lng:ref.lng}:{lat:36.9,lng:7.766},z:has(r)?17:ref?15:12,me:null,w:null};
+  $('map').showModal();mapUI();paint();
+  if(navigator.geolocation)M.w=navigator.geolocation.watchPosition(p=>{if(!M)return;M.me={lat:p.coords.latitude,lng:p.coords.longitude};
+    if(has(M.r)&&!M.adj){$('md').textContent='Voiture à '+fDist(dist(M.me,M.r));$('md').hidden=false}paint()},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
+function mapUI(){$('cross').hidden=!M.adj;$('md').hidden=!M.adj;$('md').textContent=M.adj?'Place la croix sur la voiture':'';
+  $('mb').innerHTML=M.adj?'<button class="btn go" data-m="ok">Enregistrer ici</button>':'<button class="btn sec" data-m="adj">Corriger le point</button><button class="btn go" data-m="go">Go to my Coolray</button>'}
+function closeMap(){if(!M)return;if(M.w!=null)navigator.geolocation.clearWatch(M.w);M=null;$('map').close()}
+$('mx').onclick=()=>{if(M.adj&&!M.only){M.adj=false;mapUI();paint()}else closeMap()};
+$('map').oncancel=e=>{if(e.target===$('map')){e.preventDefault();closeMap()}};
+$('mb').onclick=async e=>{const a=e.target.closest('[data-m]')?.dataset.m,r=M?.r;
+  if(a==='go')goSheet(r);
+  if(a==='adj'){M.adj=true;M.c={lat:r.lat,lng:r.lng};mapUI();paint()}
+  if(a==='ok'){if(cur===r)stopGps();Object.assign(r,{lat:M.c.lat,lng:M.c.lng,acc:0,man:true,addr:''});closeMap();await save(r);
+    if(cur===r){gpsS='';gpsUI()}else render();geocode(r)}};
+{const el=$('mt'),P=new Map();
+ const mv=(x,y,z)=>{const[a,b]=px(M.c.lat,M.c.lng,z);M.c=unpx(a-x,b-y,z)};
+ const zoomAt=(z,x,y)=>{z=Math.max(3,Math.min(19,z));const dx=x-el.clientWidth/2,dy=y-el.clientHeight/2;mv(-dx,-dy,M.z);M.z=z;mv(dx,dy,z)};
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])};
+ el.onpointermove=e=>{const o=P.get(e.pointerId);if(!o||!M)return;const n=[e.clientX,e.clientY];
+  if(P.size===1)mv(n[0]-o[0],n[1]-o[1],M.z);
+  else{const q=[...P].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]);
+   mv((n[0]-o[0])/2,(n[1]-o[1])/2,M.z);if(d0>10)zoomAt(M.z+Math.log2(d1/d0),(n[0]+q[0])/2,(n[1]+q[1])/2)}
+  P.set(e.pointerId,n);paint()};
+ el.onpointerup=el.onpointercancel=e=>P.delete(e.pointerId);
+ el.ondblclick=e=>{zoomAt(M.z+1,e.clientX,e.clientY);paint()};
+ el.onwheel=e=>{e.preventDefault();zoomAt(M.z-e.deltaY/300,e.clientX,e.clientY);paint()}}
+
+/* ---------- photos plein écran ---------- */
+let V=null;
+function viewer(l,i){V={l,i};$('view').showModal();vUI()}
+function vUI(){$('vz').className='z';$('vi').src=src(V.l[V.i]);$('vc').textContent=`${V.i+1} / ${V.l.length}`;$('vp').hidden=V.i===0;$('vn').hidden=V.i===V.l.length-1}
+$('vx').onclick=()=>$('view').close();$('vp').onclick=()=>{V.i--;vUI()};$('vn').onclick=()=>{V.i++;vUI()};
+$('vi').onclick=()=>{const z=$('vz');z.classList.toggle('zoom');if(z.classList.contains('zoom'))z.scrollTo((z.scrollWidth-z.clientWidth)/2,(z.scrollHeight-z.clientHeight)/2)};
+
+/* ---------- démarrage ---------- */
+let rz;onresize=()=>{clearTimeout(rz);rz=setTimeout(()=>{const m=$('app').querySelector('[data-map]'),r=$('app')._r;if(m)drawMap(m,r,17,[{...r,c:'pin'}]);paint()},120)};
+const tick=()=>document.querySelectorAll('[data-since]').forEach(e=>e.textContent=fDur(Date.now()-e.dataset.since));
+setInterval(tick,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+addEventListener('online',()=>{render();fillAddr()});
+(async()=>{
+  try{recs=await tx('readonly',s=>s.getAll())}catch(e){toast("Stockage indisponible. Ouvre l'application hors navigation privée.")}
+  render();
+  // iOS peut recharger l'appli pendant la prise de photo : on reprend le stationnement en cours
+  const d=recs.filter(r=>r.draft).sort((a,b)=>b.ts-a.ts);
+  if(d.length>1)await remove(d.slice(1));
+  if(d[0]){startEdit(d[0],true);if(!has(d[0])&&Date.now()-d[0].ts<12e4)startGps()}
+  fillAddr();
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
