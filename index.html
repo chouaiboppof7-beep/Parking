@@ -53,7 +53,7 @@ h1{font-size:30px;line-height:1.1;margin:0;flex:1;font-weight:700}
 .btn:active,.pill:active,.row:active{opacity:.75}
 .btn:disabled{opacity:.4}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.acts .btn{min-height:48px;font-size:16px;border-radius:15px}
+.acts .btn{min-height:48px;gap:8px;font-size:16px;border-radius:15px}
 .acts .wide{grid-column:1/-1}
 h2{font-size:20px;margin:0 0 12px}
 .row{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
@@ -66,7 +66,6 @@ h2{font-size:20px;margin:0 0 12px}
 .empty strong{display:block;color:var(--txt);font-size:22px;margin-bottom:6px}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:24px 20px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0a0f1800,var(--bg) 32%);display:flex;justify-content:center;z-index:5;pointer-events:none}
 .bar button{pointer-events:auto;max-width:560px;min-height:72px;border-radius:20px;background:var(--sign);color:#fff;font-size:24px;box-shadow:inset 0 0 0 3px #ffffff38}
-.bar .p{font-weight:800;font-size:34px;line-height:1}
 .about{text-align:center;color:var(--mut);margin-top:40px;font-size:15px;line-height:1.7}
 .about h3{color:var(--txt);font-size:18px;margin:0 0 4px}
 .about a{color:var(--cy)}
@@ -124,7 +123,7 @@ input::placeholder{color:#7f8ba5}
 </head>
 <body>
 <main class="page" id="app"></main>
-<div class="bar" id="bar"><button class="btn" id="park"><span class="p">P</span>Parking</button></div>
+<div class="bar" id="bar"><button class="btn" id="park">Enregistrer Parking</button></div>
 
 <dialog id="cap" class="full" aria-label="Nouveau stationnement"><div class="in">
   <header><h1 id="capT" style="font-size:24px"></h1><button class="pill" id="capX" style="background:#1e2840;color:var(--txt)">Annuler</button></header>
@@ -152,11 +151,11 @@ input::placeholder{color:#7f8ba5}
 
 <script>
 'use strict';
-const VERSION='1.0';
+const VERSION='1.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ic=(d,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={back:'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z',bin:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',nav:'M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z',cam:'M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z',pin:'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z'};
+const I={ok:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.400-1.400L10 14.200l7.600-7.600L19 8z',share:'M12 1.500 7 6.500l1.400 1.400L11 5.300V15h2V5.300l2.600 2.600L17 6.500zM5 10h4v2H6.500v8h11v-8H15v-2h4a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-11A.5.5 0 0 1 5 10z',edit:'M3 17.250V21h3.750L17.800 9.900l-3.700-3.700zM20.700 7a1 1 0 0 0 0-1.400l-2.300-2.300a1 1 0 0 0-1.400 0l-1.800 1.800L18.900 8.800z',back:'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z',bin:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',nav:'M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z',cam:'M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z',pin:'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z'};
 $('mx').innerHTML=ic(I.back,24);
 
 /* ---------- stockage local (IndexedDB) ---------- */
@@ -223,9 +222,9 @@ function cardHTML(r,last){
   ${r.note?`<p class="note">${esc(r.note)}</p>`:''}
   ${has(r)?`<button class="mapbox" data-a="map" aria-label="Ouvrir la carte"><span class="tiles" data-map></span><span class="osm">© OpenStreetMap</span><span class="hint">Toucher pour la carte</span></button>`:''}
   ${r.photos.length?`<div class="photos">${r.photos.map((p,i)=>`<button data-a="photo" data-i="${i}" aria-label="Photo ${i+1}"><img src="${src(p)}" alt=""></button>`).join('')}</div>`:''}
-  ${has(r)?`<button class="btn go" data-a="go">${ic(I.nav,24)}Go to my Coolray</button>`:''}
-  <div class="acts">${has(r)?'<button class="btn sec" data-a="share">Partager</button>':''}<button class="btn sec" data-a="edit">Modifier</button>
-  ${run?'<button class="btn sec wide" data-a="end">Voiture récupérée</button>':''}${last?'':'<button class="btn danger wide" data-a="del">Supprimer</button>'}</div></section>`}
+  ${has(r)?`<button class="btn go" data-a="go">${ic(I.nav,24)}Go to my car</button>`:''}
+  <div class="acts">${has(r)?`<button class="btn sec" data-a="share">${ic(I.share,20)}Partager</button>`:''}<button class="btn sec" data-a="edit">${ic(I.edit,20)}Modifier</button>
+  ${run?`<button class="btn sec wide" data-a="end">${ic(I.ok,22)}Voiture récupérée</button>`:''}${last?'':'<button class="btn danger wide" data-a="del">Supprimer</button>'}</div></section>`}
 function render(){
   const l=done(),sel=open&&l.find(r=>r.id===open),app=$('app');if(!sel)open=null;
   const shown=sel||l[0];$('bar').hidden=!!sel;
@@ -234,7 +233,7 @@ function render(){
   else{
     h=`<header><h1>Parking</h1>${l.length?`<button class="pill" data-a="clear">${ic(I.bin,20)}Effacer l'historique</button>`:''}</header>`;
     h+=l.length?`<div class="cols ${l.length>1?'two':''}">${cardHTML(l[0],true)}${l.length>1?`<section><h2>Historique</h2>${l.slice(1).map(r=>`<button class="row" data-a="open" data-id="${r.id}"><span class="th">${r.photos[0]?`<img src="${src(r.photos[0])}" alt="">`:ic(I.pin,26)}</span><span class="tx"><div>${esc(title(r))}</div>${r.note?`<div class="s">${esc(r.note)}</div>`:''}<div class="s">${fDate(r.ts)}${r.end?' · '+fDur(r.end-r.ts):''}</div></span></button>`).join('')}</section>`:''}</div>`
-      :`<div class="card empty"><strong>Aucun stationnement enregistré</strong>Une fois garé, appuie sur Parking pour garder la position et prendre une photo.</div>`;
+      :`<div class="card empty"><strong>Aucun stationnement enregistré</strong>Une fois garé, appuie sur Enregistrer Parking pour garder la position et prendre une photo.</div>`;
     h+=`<footer class="about"><h3>ℹ️ About</h3>Application version ${VERSION}<br>Developed by ----- Chouaib MZZ<br>All rights reserved to @Chouaib_MZZ<br>For feedback and suggestions ----- <a href="https://t.me/mzzchouaib" target="_blank" rel="noopener">https://t.me/mzzchouaib</a></footer>`}
   app.innerHTML=h;
   const m=app.querySelector('[data-map]');if(m&&shown)drawMap(m,shown,17,[{...shown,c:'pin'}]);
@@ -264,7 +263,7 @@ function ask(t,p,opts){return new Promise(ok=>{const d=$('sheet');let v=0;
   d.onclick=e=>{const b=e.target.closest('[data-i]');if(b){v=+b.dataset.i<0?0:opts[+b.dataset.i][2];d.close()}else if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()};
   d.onclose=()=>ok(v);d.showModal()})}
 function goSheet(r){const d=$('sheet'),p=r.lat+','+r.lng,ap=/iPad|iPhone|Mac/.test(navigator.userAgent)?'maps://':'https://maps.apple.com/';
-  d.innerHTML=`<h2>Go to my Coolray</h2><p>Itinéraire à pied avec :</p>
+  d.innerHTML=`<h2>Go to my car</h2><p>Itinéraire à pied avec :</p>
   <a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p}&travelmode=walking">Google Maps</a>
   <a class="btn sec" href="${ap}?daddr=${p}&dirflg=w">Plans (Apple)</a><button class="btn">Annuler</button>`;
   d.onclose=null;d.onclick=e=>{if(e.target.closest('.btn'))setTimeout(()=>d.close(),50)};d.showModal()}
@@ -340,7 +339,7 @@ function openMap(r,adj){
   if(navigator.geolocation)M.w=navigator.geolocation.watchPosition(p=>{if(!M)return;M.me={lat:p.coords.latitude,lng:p.coords.longitude};
     if(has(M.r)&&!M.adj){$('md').textContent='Voiture à '+fDist(dist(M.me,M.r));$('md').hidden=false}paint()},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
 function mapUI(){$('cross').hidden=!M.adj;$('md').hidden=!M.adj;$('md').textContent=M.adj?'Place la croix sur la voiture':'';
-  $('mb').innerHTML=M.adj?'<button class="btn go" data-m="ok">Enregistrer ici</button>':'<button class="btn sec" data-m="adj">Corriger le point</button><button class="btn go" data-m="go">Go to my Coolray</button>'}
+  $('mb').innerHTML=M.adj?'<button class="btn go" data-m="ok">Enregistrer ici</button>':'<button class="btn sec" data-m="adj">Corriger le point</button><button class="btn go" data-m="go">Go to my car</button>'}
 function closeMap(){if(!M)return;if(M.w!=null)navigator.geolocation.clearWatch(M.w);M=null;$('map').close()}
 $('mx').onclick=()=>{if(M.adj&&!M.only){M.adj=false;mapUI();paint()}else closeMap()};
 $('map').oncancel=e=>{if(e.target===$('map')){e.preventDefault();closeMap()}};
